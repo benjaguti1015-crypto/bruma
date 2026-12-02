@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bruma Ventas</title>
+  <meta name="theme-color" content="#FBF3EA" />
+  <link rel="icon" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <header class="top">
+    <img src="logo.jpg" alt="Bruma Coffee Club" class="logo" />
+    <nav class="tabs">
+      <button class="tab active" data-view="vender">Vender</button>
+      <button class="tab" data-view="resumen">Resumen</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- VENDER -->
+    <section id="vender" class="view active">
+      <h2>1. ¿Qué café?</h2>
+      <div id="cafes" class="cafes"></div>
+
+      <h2>2. ¿Qué leche?</h2>
+      <div id="leches" class="chips"></div>
+
+      <h2>3. ¿Cómo paga?</h2>
+      <div id="pagos" class="chips"></div>
+
+      <h2>4. Cantidad</h2>
+      <div class="stepper">
+        <button id="menos" aria-label="Menos">−</button>
+        <span id="cantidad">1</span>
+        <button id="mas" aria-label="Más">+</button>
+      </div>
+
+      <button id="registrar" class="cta" disabled>Elige un café</button>
+    </section>
+
+    <!-- RESUMEN -->
+    <section id="resumen" class="view">
+      <div class="chips periodo">
+        <button class="chip active" data-p="hoy">Hoy</button>
+        <button class="chip" data-p="semana">7 días</button>
+        <button class="chip" data-p="mes">Este mes</button>
+        <button class="chip" data-p="todo">Todo</button>
+      </div>
+
+      <div class="total-card">
+        <span class="lbl">Total vendido</span>
+        <span id="total" class="big">$0</span>
+        <span id="nCafes" class="sub">0 cafés</span>
+      </div>
+
+      <div class="split">
+        <div class="mini efectivo"><span class="lbl">Efectivo</span><b id="efectivo">$0</b></div>
+        <div class="mini transfer"><span class="lbl">Transferencia</span><b id="transfer">$0</b></div>
+      </div>
+
+      <h2>Por sabor</h2>
+      <div id="porSabor" class="lista"></div>
+
+      <h2>Por leche</h2>
+      <div id="porLeche" class="lista"></div>
+
+      <h2>Últimas ventas</h2>
+      <div id="ventas" class="lista ventas"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <p id="modo" class="modo"></p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
