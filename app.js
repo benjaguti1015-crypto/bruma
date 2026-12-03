@@ -1,5 +1,12 @@
-(() => {
-  const { SUPABASE_URL, SUPABASE_ANON_KEY } = window.BRUMA_CONFIG;
+(async () => {
+  let { SUPABASE_URL, SUPABASE_ANON_KEY } = window.BRUMA_CONFIG;
+  // Si config.js está vacío, usa las variables de entorno de Vercel (vía /api/config).
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    try {
+      const r = await fetch("/api/config");
+      if (r.ok) ({ SUPABASE_URL, SUPABASE_ANON_KEY } = await r.json());
+    } catch {}
+  }
   const MENU = window.BRUMA_MENU;
   const online = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
   const db = online ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
