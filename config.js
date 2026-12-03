@@ -3,7 +3,7 @@
 // Si los dejas vacíos, la app funciona en modo prueba (guarda solo en este dispositivo).
 window.BRUMA_CONFIG = {
   SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_ANON_KEY: "sb_publishable_x3JbHF9BuRtiscfR9roACA_pCGXJr5x",
 };
 
 // Menú: cambia precios o agrega sabores aquí.
