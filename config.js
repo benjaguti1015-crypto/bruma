@@ -12,6 +12,7 @@ window.BRUMA_MENU = {
     { nombre: "Ice Latte", precio: 2300, color: "var(--azul)" },
     { nombre: "Ice Caramel Machiatto", precio: 2500, color: "var(--rosa)" },
     { nombre: "Ice Caramel Avellana", precio: 2800, color: "var(--cafe-claro)" },
+    { nombre: "Promo Bruma (Caramel)", precio: 2000, color: "var(--marron)" },
   ],
   leches: ["Entera", "Sin lactosa", "Avena"],
   pagos: ["Efectivo", "Transferencia"],

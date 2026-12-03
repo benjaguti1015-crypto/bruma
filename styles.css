@@ -53,7 +53,8 @@ h2 { font-size: 20px; font-weight: 700; margin: 22px 0 10px; text-transform: upp
 
 /* cafés */
 .cafes { display: grid; gap: 12px; grid-template-columns: 1fr; }
-@media (min-width: 620px) { .cafes { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 620px) { .cafes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { main { max-width: 1000px; } .cafes { grid-template-columns: repeat(4, 1fr); } }
 
 .cafe {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
