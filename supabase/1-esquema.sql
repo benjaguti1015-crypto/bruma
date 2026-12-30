@@ -11,6 +11,8 @@ create table if not exists public.productos (
   disponible boolean not null default true,
   orden int not null default 0
 );
+-- Burger del día: 1 = lunes … 7 = domingo. null = se vende siempre.
+alter table public.productos add column if not exists dia int check (dia between 1 and 7);
 
 create table if not exists public.ajustes (
   id int primary key default 1 check (id = 1),
@@ -115,6 +117,7 @@ begin
     select * into v_prod from public.productos where id = v_item->>'producto';
     if not found then raise exception 'Un producto ya no está en la carta.'; end if;
     if not v_prod.disponible then raise exception '% ya no está disponible.', v_prod.nombre; end if;
+    if v_prod.dia <> extract(isodow from now() at time zone 'America/Santiago') then raise exception '% no se vende hoy.', v_prod.nombre; end if;
     if coalesce(v_item->>'cantidad', '') !~ '^[0-9]{1,2}$' then raise exception 'Cantidad no válida.'; end if;
     v_cant := (v_item->>'cantidad')::int;
     if v_cant not between 1 and 20 then raise exception 'Cantidad no válida.'; end if;

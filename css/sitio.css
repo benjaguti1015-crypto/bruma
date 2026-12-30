@@ -49,6 +49,20 @@
 .cat > h2 .cinta, .pasos .cinta, .historia .cinta { margin-bottom: .45em; }
 .cat-arma .cinta { background: var(--negro); color: var(--amarillo); }
 
+/* Burger del día */
+.cat-dia { padding-bottom: 2.5rem; }
+.dia { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--negro); color: var(--crema); border-radius: 10px; }
+.dia-foto { width: min(76%, 330px); height: 230px; margin: 1.2rem auto 0; object-fit: contain; object-position: bottom; }
+.dia-foto.mano { height: 270px; margin: 0 0 0 auto; object-position: right bottom; }
+.dia-texto { padding: 1.2rem 1.1rem 1.4rem; }
+.dia-hoy { color: var(--amarillo); font-weight: 750; }
+.dia h3 { font-size: clamp(3.4rem, 17vw, 5.6rem); padding-top: .1em; margin-bottom: .6rem; }
+.dia-precio { position: absolute; top: 1rem; left: 1rem; padding: .3em .5em; border-radius: 6px; background: var(--amarillo); color: var(--negro); font-stretch: 112%; font-weight: 900; font-size: 1.7rem; line-height: 1; rotate: -5deg; font-variant-numeric: tabular-nums; }
+.dia .boton { width: 100%; margin-top: 1.2rem; }
+.semana { border-top: 2px solid #3a362c; padding: .4rem 1.1rem .7rem; }
+.semana li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .7rem; border-radius: 5px; }
+.semana [aria-current] { background: var(--amarillo); color: var(--negro); }
+
 /* Producto con foto */
 .fotos { display: grid; gap: 2.4rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 1.4rem; margin-bottom: 1.4rem; }
 .foto { position: relative; display: flex; flex-direction: column; text-align: left; border-radius: 8px; background: linear-gradient(100deg, #fff3c4, var(--amarillo)); padding: 0 .85rem .85rem; transition: transform 160ms var(--sale); }
@@ -201,12 +215,22 @@ footer img { width: 150px; height: auto; }
   .hero .boton { width: auto; }
   .fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem 1.2rem; }
   .foto .img { height: 170px; } .foto img { max-height: 170px; }
+  .dia { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .dia-foto, .dia-foto.mano { order: 1; width: 88%; height: 340px; margin: 1.5rem auto 0; }
+  .dia-foto.mano { height: 400px; margin: 0 0 0 auto; width: auto; max-width: 100%; align-self: end; justify-self: end; }
+  .dia-texto { padding: 2.2rem 0 2.2rem 2.4rem; }
+  .dia-precio { left: auto; right: 1.4rem; font-size: 2.3rem; }
+  .dia .boton { width: auto; }
+  .semana { order: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; padding: 1rem 1.4rem; }
+  .semana li { display: block; } .semana b { display: block; }
+  .cat-promos .foto:last-child:nth-child(odd) { grid-column: span 2; }
   .cat-promos .fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filas { grid-template-columns: 1fr 1fr; }
-  .cat-bowls, .cat-picar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
-  .cat-bowls h2, .cat-picar h2 { grid-column: 1 / -1; }
-  .cat-bowls .fotos, .cat-picar .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cat-bowls .filas, .cat-picar .filas { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .cat-bowls, .cat-picar, .cat-completos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .cat-bowls h2, .cat-picar h2, .cat-completos h2 { grid-column: 1 / -1; }
+  .cat-bowls .fotos, .cat-picar .fotos, .cat-completos .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cat-bowls .fotos, .cat-picar .fotos, .cat-completos .fotos { align-content: start; }
+  .cat-bowls .filas, .cat-picar .filas, .cat-completos .filas { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .conos { max-width: 720px; gap: 1.2rem; }
   .pasos ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .final { grid-template-columns: auto 1fr; align-items: end; padding-bottom: 0; max-width: none; gap: 4rem; }

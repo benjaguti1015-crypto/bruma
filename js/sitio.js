@@ -2,7 +2,7 @@ import { db, MODO_PRUEBA } from "./db.js";
 import { CATEGORIAS, PRODUCTOS, AJUSTES } from "./carta.js";
 import { WHATSAPP, PAGOS } from "./config.js";
 import { CAPAS, PAN_ABAJO, PAN_ARRIBA, CONO } from "./capas.js";
-import { $, $$, esc, plata, calcular, celular, menosMovimiento } from "./util.js";
+import { $, $$, esc, plata, calcular, celular, menosMovimiento, DIAS, hoy, seVende } from "./util.js";
 
 const tienda = { productos: PRODUCTOS, ajustes: AJUSTES, sinConexion: false };
 const producto = (id) => tienda.productos.find((p) => p.id === id);
@@ -16,6 +16,7 @@ $$("[data-wa]").forEach((a) => (a.href = wa(a.dataset.wa)));
 
 /* ---------- Carta ---------- */
 const TITULOS = {
+  dia: ["De lunes a viernes", "Burger del día"],
   promos: ["Las", "Garage promos"], burgers: ["Todas con papitas", "Nuestras burgers"], arma: ["A tu pinta", "Arma tu burger"],
   conos: ["Y no morir en el intento", "Papas cono"], bowls: ["Para hambre seria", "Bowls de papas"], completos: ["Todos", "Nuestros completos"],
   picar: ["Al centro", "Para picar"], bebidas: ["Para", "Beber"],
@@ -48,13 +49,25 @@ function leerGrupos(raiz, p) {
 // Precio en vivo aunque falten opciones obligatorias.
 const precioParcial = (p, e) => p.precio + p.opciones.flatMap((g) => g.items.filter((i) => e[g.id]?.includes(i.id))).reduce((s, i) => s + i.precio, 0);
 
+function delDia(ps) {
+  const n = hoy(), p = ps.find((x) => x.dia === n), sigue = ps[0];
+  const corto = (x) => esc(x.nombre.replace("Burger del día: ", ""));
+  const foto = p?.imagen || "burger-dia";
+  return `<div class="dia"><img class="dia-foto${foto === "burger-dia" ? " mano" : ""}" src="/img/${esc(foto)}.webp" alt="">
+    <div class="dia-texto">${p ? `<p class="dia-hoy">Hoy ${DIAS[n - 1].toLowerCase()}</p><h3 class="titular">${corto(p)}</h3><p>${esc(p.descripcion)}</p>` : `<p class="dia-hoy">Vuelve el lunes</p><h3 class="titular">${corto(sigue)}</h3><p>De lunes a viernes, una burger distinta cada día a precio especial.</p>`}
+      <b class="dia-precio">${plata((p || sigue).precio)}</b>
+      ${p ? `<button class="boton" ${attrs(p)}>${p.disponible ? "Quiero la de hoy" : "Se agotó por hoy"}</button>` : ""}</div>
+    <ol class="semana">${ps.map((x) => `<li${x.dia === n ? ' aria-current="date"' : ""}><span>${DIAS[x.dia - 1]}</span><b>${corto(x)}</b></li>`).join("")}</ol></div>`;
+}
+
 function pintarCarta() {
   const cats = CATEGORIAS.filter((c) => tienda.productos.some((p) => p.categoria === c.id));
   $("#cats").innerHTML = "<i></i>" + cats.map((c) => `<a href="#${c.id}">${esc(c.nombre)}</a>`).join("");
   $("#lista").innerHTML = cats.map((c) => {
     const ps = tienda.productos.filter((p) => p.categoria === c.id);
     let cuerpo;
-    if (c.id === "arma") cuerpo = `<div class="arma-cuerpo" id="arma-cuerpo"></div>`;
+    if (c.id === "dia") cuerpo = delDia(ps);
+    else if (c.id === "arma") cuerpo = `<div class="arma-cuerpo" id="arma-cuerpo"></div>`;
     else if (c.id === "conos") cuerpo = `<p class="intro">Elige el tamaño y después súmale prote, toppings y salsa.</p><div class="conos">${ps.map((p) => `<button class="cono${p.disponible ? "" : " agotado"}" ${attrs(p)} aria-label="${esc(p.nombre)}, desde ${plata(p.precio)}">${CONO}<b>${esc(p.nombre.slice(-1))}</b><span class="precio">${p.disponible ? plata(p.precio) : "Agotado"}</span></button>`).join("")}</div>`;
     else {
       const con = ps.filter((p) => p.imagen && !(c.id === "picar" && p.imagen === "empanadas" && !p.nombre.startsWith("6")));
@@ -378,7 +391,7 @@ estado.textContent = tienda.ajustes.abierto ? "Abierto" : "Cerrado";
 estado.classList.toggle("cerrado", !tienda.ajustes.abierto);
 if (tienda.ajustes.delivery !== null) $("#faq-delivery").textContent = tienda.ajustes.delivery ? `El delivery cuesta ${plata(tienda.ajustes.delivery)}. Lo ves sumado antes de confirmar.` : "El delivery es gratis.";
 
-carro = leer("gb-carro", []).filter((l) => { try { return producto(l.producto).disponible && detalle(l) && l.cantidad > 0; } catch { return false; } });
+carro = leer("gb-carro", []).filter((l) => { try { return seVende(producto(l.producto)) && detalle(l) && l.cantidad > 0; } catch { return false; } });
 cambioCarro();
 
 const ultimo = leer("gb-ultimo", null);

@@ -1,7 +1,7 @@
 // Capa de datos. Con Supabase configurado usa la base; si no, modo prueba en localStorage.
 import { SUPABASE_URL, SUPABASE_KEY, MODO_PRUEBA } from "./config.js";
 import { PRODUCTOS, AJUSTES } from "./carta.js";
-import { calcular, celular } from "./util.js";
+import { calcular, celular, seVende } from "./util.js";
 
 export { MODO_PRUEBA };
 
@@ -74,6 +74,7 @@ function crearPrueba() {
       const items = p.items.map((i) => {
         const prod = productos().find((x) => x.id === i.producto);
         if (!prod?.disponible) throw new Error(`${prod?.nombre || "Un producto"} ya no está disponible.`);
+        if (!seVende(prod)) throw new Error(`${prod.nombre} no se vende hoy.`);
         const { unitario, opciones } = calcular(prod, i.opciones);
         return { producto: prod.id, categoria: prod.categoria, nombre: prod.nombre, cantidad: i.cantidad, opciones, nota: i.nota || "", unitario, subtotal: unitario * i.cantidad };
       });

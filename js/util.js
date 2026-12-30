@@ -12,6 +12,13 @@ export const ESTADOS = {
   cancelado: "Cancelado",
 };
 
+// Día de la semana en Chile: 1 = lunes … 7 = domingo.
+export const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+export const hoy = () => DIAS_EN.indexOf(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", weekday: "short" }).format()) + 1;
+const DIAS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// La burger del día solo se vende en su día. La base revisa lo mismo.
+export const seVende = (p) => p.disponible && (!p.dia || p.dia === hoy());
+
 // Celular chileno → 9 dígitos que parten con 9, o null.
 export function celular(texto) {
   const d = String(texto).replace(/\D/g, "").replace(/^56(?=9\d{8}$)/, "");

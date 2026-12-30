@@ -7,6 +7,7 @@ const items = (lista) => lista.map((x) => (Array.isArray(x) ? { id: slug(x[0]), 
 const elige = (id, nombre, min, max, lista) => ({ id, nombre, min, max, items: items(lista) });
 
 export const CATEGORIAS = [
+  { id: "dia", nombre: "Burger del día" },
   { id: "promos", nombre: "Promos" },
   { id: "burgers", nombre: "Burgers" },
   { id: "arma", nombre: "Arma tu burger" },
@@ -36,10 +37,13 @@ const SALSAS_CONO = [["Thousand", 500], ["BBQ", 500], ["Cilantro", 500], ["Ajo",
 
 const p = (categoria, nombre, precio, descripcion, extra = {}) => ({
   id: extra.id || `${categoria}-${slug(nombre)}`, categoria, nombre, precio, descripcion,
-  imagen: extra.imagen || null, opciones: extra.opciones || [], disponible: true,
+  imagen: extra.imagen || null, opciones: extra.opciones || [], dia: extra.dia || null, disponible: true,
 });
 
-export const PRODUCTOS = [
+// [nombre en la carta, foto] de lunes a viernes. La descripción sale de la burger normal.
+const DEL_DIA = [["Clásica", "clasica"], ["Cheese", "burger-dia"], ["Italiana", "italiana"], ["Big G", "big-g"], ["Oklahoma", "oklahoma"]];
+
+const CARTA = [
   p("promos", "Combo Dúo", 16490, "2 burgers + papas fritas (300 g) + bebida 1.5 L", { imagen: "combo-duo", opciones: [...burgersCombo(2), bebida("Bebida 1.5 L")] }),
   p("promos", "Combo Triple", 22990, "3 burgers + papas fritas (450 g) + bebida 1.5 L", { imagen: "combo-triple", opciones: [...burgersCombo(3), bebida("Bebida 1.5 L")] }),
   p("promos", "Combo Cuádruple", 28490, "4 burgers + papas fritas (600 g) + bebida 2.5 L", { imagen: "combo-cuadruple", opciones: [...burgersCombo(4), bebida("Bebida 2.5 L")] }),
@@ -52,12 +56,14 @@ export const PRODUCTOS = [
     imagen: "tenders", opciones: [elige("salsas", "Tus 2 salsas", 1, 2, ["Thousand", "BBQ", "Cilantro", "Ajo", "Jalapeño", "Champiñón", "Mayo kraft"])],
   }),
 
+  p("promos", "Combo Baby Burger", 6990, "4 mini burgers + papas fritas + queso cheddar", { imagen: "baby-burger" }),
+
   p("burgers", "Oklahoma", 8490, "Burger, queso cheddar, pepinillos, cebolla semiquemada y thousand.", { imagen: "oklahoma" }),
   p("burgers", "Da Vinci", 8890, "Burger, tocino, doble queso cheddar, cebolla crispy, salsa queso cheddar, mayo kraft y bbq.", { imagen: "da-vinci" }),
   p("burgers", "Clásica", 8490, "Burger, lechuga, tomate, cebolla morada, pepinillos y salsa thousand.", { imagen: "clasica" }),
   p("burgers", "Chicken Classic", 8890, "Pollo crispy, lechuga, tomate, queso cheddar, tocino y mayonesa kraft.", { imagen: "chicken-classic" }),
-  p("burgers", "Big G", 9990, "Doble burger, doble queso cheddar, cebolla blanca, pepinillos, lechuga y salsa thousand."),
-  p("burgers", "BBQ", 8890, "Burger, queso cheddar, tocino, aro de cebolla, pepinillos, mayo kraft y salsa bbq."),
+  p("burgers", "Big G", 9990, "Doble burger, doble queso cheddar, cebolla blanca, pepinillos, lechuga y salsa thousand.", { imagen: "big-g" }),
+  p("burgers", "BBQ", 8890, "Burger, queso cheddar, tocino, aro de cebolla, pepinillos, mayo kraft y salsa bbq.", { imagen: "bbq" }),
   p("burgers", "Cheddars", 9990, "Burger, tocino, doble queso cheddar, aro de cebolla apanado, pepinillos y salsa thousand. Con dip de queso cheddar."),
   p("burgers", "Garage", 8890, "Burger, queso cheddar, pepinillos, cebolla caramelizada, tocino, salsa thousand y bbq."),
   p("burgers", "Fungui", 8890, "Burger, queso mantecoso, choclo, champiñón y salsa champiñón."),
@@ -70,7 +76,7 @@ export const PRODUCTOS = [
   p("burgers", "Big Chicken", 8490, "Pollo crispy, queso cheddar, lechuga, cebolla blanca, pepinillos y salsa thousand."),
   p("burgers", "Rioja", 8890, "Burger, lechuga, queso mantecoso, cebolla caramelizada, champiñones y salsa de champiñón."),
   p("burgers", "París", 8890, "Burger, doble queso cheddar, champiñones, tocino, salsa de ajo y salsa bbq."),
-  p("burgers", "Italiana", 8890, "Burger, palta, tomate, queso mantecoso y salsa de cilantro."),
+  p("burgers", "Italiana", 8890, "Burger, palta, tomate, queso mantecoso y salsa de cilantro.", { imagen: "italiana" }),
   p("burgers", "La Rucahue", 8890, "Burger, doble queso cheddar, mermelada de tocino y mantequilla de maní."),
 
   p("arma", "Arma tu burger", 6490, "Parte con la base y súmale lo que quieras. Incluye papas fritas.", {
@@ -103,7 +109,7 @@ export const PRODUCTOS = [
   p("bowls", "Bowl Cheddar Bacon", 9990, "Papas fritas, salsa de queso cheddar y tocino ahumado."),
   p("bowls", "Salchipapa", 6500, "Papas fritas y vienesas."),
 
-  p("completos", "Italiano", 3000, "Vienesa, palta, tomate y mayonesa."),
+  p("completos", "Italiano", 3000, "Vienesa, palta, tomate y mayonesa.", { imagen: "italiano" }),
   p("completos", "Especial Palta", 2800, "Vienesa, palta y mayonesa."),
   p("completos", "Especial Tomate", 2500, "Vienesa, tomate y mayonesa."),
   p("completos", "Chucrut", 2500, "Vienesa, chucrut y mayonesa."),
@@ -113,8 +119,8 @@ export const PRODUCTOS = [
   p("completos", "Cheese", 4000, "Vienesa, mix cheddar y tocino."),
   p("completos", "Garage", 4000, "Vienesa, queso cheddar, tocino, cebolla caramelizada, salsa thousand y bbq."),
   p("completos", "Especial Vienesa", 1600, "Vienesa y mayonesa."),
-  p("completos", "Ass Mechada Italiano", 4100, "Carne mechada, tomate, palta y mayonesa."),
-  p("completos", "Ass Pollo Italiano", 4100, "Pollo, tomate, palta y mayonesa."),
+  p("completos", "Ass Mechada Italiano", 4000, "Carne mechada, tomate, palta y mayonesa."),
+  p("completos", "Ass Pollo Italiano", 4000, "Pollo, tomate, palta y mayonesa."),
 
   p("picar", "Aros de cebolla", 2990, "8 aros de cebolla.", { imagen: "aros" }),
   p("picar", "3 empanadas de queso", 1290, "Para probar.", { imagen: "empanadas" }),
@@ -122,6 +128,11 @@ export const PRODUCTOS = [
   p("picar", "12 empanadas de queso", 4790, "Para no compartir.", { imagen: "empanadas" }),
 
   ...BEBIDAS.map((b) => p("bebidas", b, 1500, "")),
+];
+
+export const PRODUCTOS = [
+  ...DEL_DIA.map(([nombre, imagen], i) => p("dia", `Burger del día: ${nombre}`, 4700, CARTA.find((x) => x.categoria === "burgers" && x.nombre === nombre).descripcion, { id: `dia-${i + 1}`, dia: i + 1, imagen })),
+  ...CARTA,
 ].map((x, i) => ({ ...x, orden: i + 1 }));
 
 export const AJUSTES = { abierto: true, delivery: null, minutos: null };
