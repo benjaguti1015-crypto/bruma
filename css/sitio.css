@@ -39,7 +39,7 @@
 .sin-puerta .juego { animation-delay: .1s; }
 .juego-cab { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .juego-cab h2 { font-size: clamp(.95rem, 4.3vw, 1.2rem); white-space: nowrap; line-height: 1.1; }
-.juego-cab button { flex: none; min-height: 44px; padding: 0 .9rem; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--negro); font-weight: 750; transition: transform 160ms var(--sale); }
+.juego-cab button { flex: none; min-height: 44px; padding: 0 clamp(.5rem, 2.6vw, .9rem); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--negro); font-weight: 750; transition: transform 160ms var(--sale); }
 .juego .pila { transform-origin: bottom; }
 .juego-fichas { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); justify-content: start; gap: .45rem; margin: .7rem -1rem; padding: 0 1rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .juego-fichas::-webkit-scrollbar { display: none; }
@@ -50,7 +50,7 @@
 .juego .total { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .juego .total .precio { font-size: 1.7rem; line-height: 1.1; }
 .hero .juego .total small { display: block; margin: 0; color: var(--negro); font-size: .88rem; }
-.hero .juego .boton { width: auto; min-width: 9.5rem; }
+.hero .juego .boton { width: auto; min-width: 0; padding-inline: clamp(1rem, 6vw, 2rem); }
 .juego-mas { display: block; min-height: 44px; width: 100%; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes cae { from { transform: translateY(60%) scale(.94); } }
 

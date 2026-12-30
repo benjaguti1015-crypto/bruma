@@ -201,7 +201,7 @@ function iniciarJuego() {
   const fichas = p.opciones.filter((g) => g.id !== "base").flatMap((g) => g.items.map((i) => ({ ...i, g: g.id }))).filter((i) => CAPAS[`${i.g}/${i.id}`]).sort((a, b) => lugar(a) - lugar(b));
   const vacia = () => Object.fromEntries(p.opciones.map((g) => [g.id, g.id === "base" ? [g.items[0].id] : []]));
   let e = vacia();
-  raiz.innerHTML = `<div class="juego-cab"><h2 class="ancho">Juega: arma la tuya</h2><button type="button" id="juego-azar">Sorpréndeme</button></div>${PILA}
+  raiz.innerHTML = `<div class="juego-cab"><h2 class="ancho">Arma la tuya</h2><button type="button" id="juego-azar">Sorpréndeme</button></div>${PILA}
     <div class="juego-fichas">${fichas.map((i) => `<button type="button" aria-pressed="false" data-g="${esc(i.g)}" data-i="${esc(i.id)}">${esc(i.nombre)} <em>+${plata(i.precio)}</em></button>`).join("")}</div>
     <div class="total"><span><b class="precio" id="juego-total"></b><small>con papas</small></span><button type="button" class="boton oscuro" id="juego-pedir">Me la pido</button></div>
     <button type="button" class="juego-mas" id="juego-mas">Cambiar la carne y ver todo</button>`;
