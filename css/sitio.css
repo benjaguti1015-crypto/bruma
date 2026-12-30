@@ -58,6 +58,23 @@
 .cat > h2 .cinta, .pasos .cinta, .historia .cinta { margin-bottom: .45em; }
 .cat-arma .cinta { background: var(--negro); color: var(--amarillo); }
 
+.cats button[data-cat=todas] { position: sticky; left: 0; z-index: 3; background: var(--negro); color: var(--amarillo); box-shadow: calc(var(--lado) * -1) 0 0 var(--negro); }
+
+/* Categorías con foto */
+.cuadros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.cuadro { position: relative; overflow: hidden; height: 128px; border-radius: 10px; background: var(--negro); color: var(--crema); text-align: left; transition: transform 160ms var(--sale); }
+.cuadro:active { transform: scale(.97); }
+.cuadro-texto { position: absolute; z-index: 1; inset: .85rem auto auto .85rem; max-width: 92%; }
+.cuadro b { display: block; font-size: clamp(1.25rem, 5.7vw, 1.55rem); line-height: 1; }
+.cuadro small { display: block; margin-top: .25rem; font-size: .88rem; color: var(--amarillo); font-weight: 650; }
+.cuadro img, .cuadro svg { position: absolute; right: -.5rem; bottom: -.7rem; width: auto; max-width: 78%; height: 84px; object-fit: contain; object-position: right bottom; transition: transform 420ms var(--sale); }
+.cuadro-dia { grid-column: 1 / -1; height: 150px; background: linear-gradient(100deg, #ffe07a, var(--amarillo)); color: var(--negro); }
+.cuadro-dia b { font-size: 2.3rem; max-width: 4.2em; }
+.cuadro-dia small { color: var(--negro); font-size: 1rem; max-width: 10rem; }
+.cuadro-dia img { right: .3rem; bottom: -.4rem; height: 150px; max-width: 56%; }
+.cuadro-conos svg { right: .5rem; } .cuadro-bebidas img { right: .8rem; bottom: 0; height: 96px; }
+.otra { margin-top: 2rem; width: 100%; }
+
 /* Burger del día */
 .cat-dia { padding-bottom: 2.5rem; }
 .dia { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--negro); color: var(--crema); border-radius: 10px; }
@@ -230,6 +247,7 @@ footer img { width: 150px; height: auto; }
 .vuela { position: fixed; z-index: 60; width: 22px; height: 22px; border-radius: 50%; background: var(--amarillo); border: 3px solid var(--negro); pointer-events: none; }
 
 @media (hover: hover) and (pointer: fine) {
+  .cuadro:hover img, .cuadro:hover svg { transform: scale(1.06) rotate(-2deg); }
   .foto:hover img { transform: translateY(-8px) rotate(-3deg) scale(1.05); }
   .cono:hover { background: #fff3c4; }
   .fila:hover .nom, .faq summary:hover { text-decoration: underline; text-decoration-color: #e0a800; text-decoration-thickness: 4px; text-underline-offset: 3px; }
@@ -238,6 +256,12 @@ footer img { width: 150px; height: auto; }
   .hero .boton { width: auto; }
   .fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem 1.2rem; }
   .foto .img { height: 170px; } .foto img { max-height: 170px; }
+  .cuadros { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .cuadro { height: 210px; } .cuadro b { font-size: 2.1rem; } .cuadro small { font-size: 1rem; }
+  .cuadro img, .cuadro svg { height: 140px; } .cuadro-bebidas img { height: 160px; }
+  .cuadro-dia { height: 230px; } .cuadro-dia b { font-size: 4rem; max-width: none; } .cuadro-dia small { font-size: 1.3rem; max-width: none; }
+  .cuadro-dia img { height: 240px; right: 3rem; }
+  .otra { width: auto; grid-column: 1 / -1; justify-self: start; }
   .dia { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   .dia-foto, .dia-foto.mano { order: 1; width: 88%; height: 340px; margin: 1.5rem auto 0; }
   .dia-foto.mano { height: 400px; margin: 0 0 0 auto; width: auto; max-width: 100%; align-self: end; justify-self: end; }

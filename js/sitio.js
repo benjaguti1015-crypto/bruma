@@ -69,8 +69,8 @@ function delDia(ps) {
 
 function pintarCarta() {
   const cats = CATEGORIAS.filter((c) => tienda.productos.some((p) => p.categoria === c.id));
-  $("#cats").innerHTML = "<i></i>" + cats.map((c) => `<button type="button" data-cat="${c.id}">${esc(c.nombre)}</button>`).join("");
-  $("#lista").innerHTML = cats.map((c) => {
+  $("#cats").innerHTML = '<i></i><button type="button" data-cat="todas">← Todas</button>' + cats.map((c) => `<button type="button" data-cat="${c.id}">${esc(c.nombre)}</button>`).join("");
+  $("#lista").innerHTML = portadaCarta(cats) + cats.map((c) => {
     const ps = tienda.productos.filter((p) => p.categoria === c.id);
     let cuerpo;
     if (c.id === "dia") cuerpo = delDia(ps);
@@ -82,29 +82,54 @@ function pintarCarta() {
       cuerpo = (con.length ? `<div class="fotos">${con.map((p, i) => foto(p, con.length % 2 && i === 0)).join("")}</div>` : "") + (sin.length ? `<div class="filas">${sin.map(fila).join("")}</div>` : "");
     }
     const [cinta, titulo] = TITULOS[c.id] || ["", c.nombre];
-    return `<div class="${c.id === "arma" ? "arma-fondo" : ""}"><section class="cat cat-${c.id}" id="${c.id}"><h2 class="titular">${cinta ? `<span class="cinta">${cinta}</span><br>` : ""}${esc(titulo)}</h2>${cuerpo}</section></div>`;
+    return `<div class="${c.id === "arma" ? "arma-fondo" : ""}"><section class="cat cat-${c.id}" id="${c.id}"><h2 class="titular">${cinta ? `<span class="cinta">${cinta}</span><br>` : ""}${esc(titulo)}</h2>${cuerpo}<button type="button" class="boton oscuro otra" data-cat="todas">Ver otras categorías</button></section></div>`;
   }).join("");
   if ($("#arma-cuerpo")) iniciarArma();
   iniciarCategorias();
 }
 
-// Se ve una categoría a la vez: en el celular nadie tiene que bajar toda la carta.
+// Primero se elige la categoría y después se ven solo sus productos: nadie baja toda la carta.
+const FOTO_CAT = { promos: "combo-cuadruple", burgers: "clasica", arma: "hero-burger", bowls: "bowl-fungui", completos: "italiano", picar: "aros", bebidas: "bebida" };
+function cuadro(c) {
+  const ps = tienda.productos.filter((p) => p.categoria === c.id);
+  const deHoy = ps.find((p) => p.dia === hoy());
+  const desde = Math.min(...ps.map((p) => p.precio));
+  const detalle = c.id === "dia" ? (deHoy ? `Hoy ${esc(deHoy.nombre.replace("Burger del día: ", ""))} a ${plata(deHoy.precio)}` : "Vuelve el lunes") : ps.length > 1 && ps.every((p) => p.precio === desde) ? plata(desde) : `Desde ${plata(desde)}`;
+  const foto = c.id === "dia" ? deHoy?.imagen || "burger-dia" : FOTO_CAT[c.id];
+  return `<button type="button" class="cuadro cuadro-${c.id}" data-cat="${c.id}"><span class="cuadro-texto"><b class="titular">${esc(c.nombre)}</b><small>${detalle}</small></span>${foto ? `<img src="/img/${esc(foto)}.webp?v=2" alt="">` : CONO}</button>`;
+}
+const portadaCarta = (cats) => `<div><section class="cat cat-todas" id="todas"><h2 class="titular">¿Qué se te antoja?</h2><div class="cuadros">${cats.map(cuadro).join("")}</div></section></div>`;
+
 function mostrarCategoria(id, subir) {
   const nav = $("#cats"), marca = $("i", nav), b = $(`[data-cat="${id}"]`, nav);
   if (!b) return;
+  nav.hidden = id === "todas";
   $$("button", nav).forEach((x) => (x === b ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
   $$("#lista > div").forEach((d) => (d.hidden = !$(`#${id}`, d)));
   marca.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`;
   nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: menosMovimiento ? "auto" : "smooth" });
   if (id === "arma") dispatchEvent(new Event("resize"));
-  if (subir && $("#carta").getBoundingClientRect().top < 0) $("#carta").scrollIntoView({ behavior: "instant" });
+  if (subir) $("#carta").scrollIntoView({ behavior: "instant" });
 }
+const catGuardada = () => (CATEGORIAS.some((c) => c.id === history.state?.cat) ? history.state.cat : null);
 function iniciarCategorias() {
-  const nav = $("#cats");
-  const primera = tienda.productos.some((p) => p.dia === hoy()) ? "dia" : "promos";
-  const pedida = location.hash.slice(1);
-  mostrarCategoria(CATEGORIAS.some((c) => c.id === pedida) ? pedida : primera);
-  nav.addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) mostrarCategoria(b.dataset.cat, true); });
+  const nav = $("#cats"), pedida = location.hash.slice(1);
+  mostrarCategoria(catGuardada() || (CATEGORIAS.some((c) => c.id === pedida) ? pedida : "todas"));
+  // Entrar a una categoría suma un paso al historial: "atrás" vuelve a los cuadros.
+  $("#carta").addEventListener("click", (e) => {
+    const id = e.target.closest("[data-cat]")?.dataset.cat;
+    if (!id) return;
+    if (id === "todas" && catGuardada()) return history.back();
+    if (catGuardada()) history.replaceState({ cat: id }, "");
+    else if (id !== "todas") history.pushState({ cat: id }, "");
+    mostrarCategoria(id, true);
+  });
+  addEventListener("popstate", () => {
+    if (history.state?.cajon) return;
+    const id = catGuardada() || "todas";
+    if (!$(`#${id}`).closest("#lista > div").hidden) return;
+    mostrarCategoria(id, true);
+  });
   document.fonts?.ready.then(() => mostrarCategoria($("[aria-current]", nav).dataset.cat));
 }
 
