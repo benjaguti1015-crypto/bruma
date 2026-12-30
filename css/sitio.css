@@ -49,10 +49,10 @@
 #carta { background: var(--concreto) url(/img/concreto.webp); scroll-margin-top: -1px; }
 .cats { position: sticky; top: 0; z-index: 10; display: flex; gap: .2rem; overflow-x: auto; scrollbar-width: none; padding: .55rem var(--lado); background: var(--negro); }
 .cats::-webkit-scrollbar { display: none; }
-.cats a { position: relative; z-index: 1; flex: none; padding: .65rem .9rem; color: var(--crema); font-weight: 700; font-size: .96rem; text-decoration: none; transition: color 200ms ease; }
-.cats a[aria-current=true] { color: var(--negro); }
+.cats button { position: relative; z-index: 1; flex: none; padding: .65rem .9rem; color: var(--crema); font-weight: 700; font-size: .96rem; text-decoration: none; transition: color 200ms ease; }
+.cats button[aria-current] { color: var(--negro); }
 .cats i { position: absolute; left: 0; top: .55rem; bottom: .55rem; width: 100px; background: var(--amarillo); border-radius: 5px; transform-origin: left; transition: transform 320ms var(--sale); }
-.cats a:focus-visible { outline-color: var(--amarillo); outline-offset: -4px; }
+.cats button:focus-visible { outline-color: var(--amarillo); outline-offset: -4px; }
 .cat { max-width: 1240px; margin-inline: auto; padding: 3rem var(--lado) 1.5rem; scroll-margin-top: 56px; }
 .cat > h2, .pasos h2, .faq h2 { font-size: clamp(3rem, 13vw, 5.4rem); margin-bottom: 1.6rem; }
 .cat > h2 .cinta, .pasos .cinta, .historia .cinta { margin-bottom: .45em; }
@@ -208,6 +208,19 @@ footer img { width: 150px; height: auto; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .vacio { padding: 1rem 0 1.5rem; text-align: center; }
 .vacio p { margin-bottom: 1.2rem; }
+
+/* Celular: llegar rápido a la carta */
+@media (max-width: 699px) {
+  .hero { min-height: 0; padding-top: 5.2rem; }
+  .hero h1 { font-size: clamp(2.4rem, 12.5vw, 4.4rem); }
+  .hero small { display: none; }
+  .hero-burger { width: min(88vw, 400px); height: 190px; margin-top: 1rem; overflow: hidden; }
+  .cats button { min-height: 46px; }
+  .cat { padding-top: 1.4rem; }
+  .cat > h2 { font-size: 2.3rem; margin-bottom: 1rem; }
+  .cat > h2 .cinta, .cat > h2 br { display: none; }
+}
+#lista { min-height: 70svh; }
 
 /* Entradas al hacer scroll: solo si hay JS y sin perder contenido */
 .anima [data-sube] { opacity: 0; transform: translateY(28px); transition: opacity 600ms var(--sale), transform 600ms var(--sale); transition-delay: var(--d, 0ms); }

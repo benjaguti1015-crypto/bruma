@@ -19,7 +19,7 @@ const TITULOS = {
   dia: ["De lunes a viernes", "Burger del día"],
   promos: ["Las", "Garage promos"], burgers: ["Todas con papitas", "Nuestras burgers"], arma: ["A tu pinta", "Arma tu burger"],
   conos: ["Y no morir en el intento", "Papas cono"], bowls: ["Para hambre seria", "Bowls de papas"], completos: ["Todos", "Nuestros completos"],
-  picar: ["Al centro", "Para picar"], bebidas: ["Para", "Beber"],
+  picar: ["Al centro", "Para picar"], bebidas: ["Bien heladas", "Bebidas"],
 };
 const attrs = (p) => (p.disponible ? `data-abre="${esc(p.id)}"` : "disabled");
 const boton = (p) => (p.disponible ? "" : '<span class="precio">Agotado</span>');
@@ -69,7 +69,7 @@ function delDia(ps) {
 
 function pintarCarta() {
   const cats = CATEGORIAS.filter((c) => tienda.productos.some((p) => p.categoria === c.id));
-  $("#cats").innerHTML = "<i></i>" + cats.map((c) => `<a href="#${c.id}">${esc(c.nombre)}</a>`).join("");
+  $("#cats").innerHTML = "<i></i>" + cats.map((c) => `<button type="button" data-cat="${c.id}">${esc(c.nombre)}</button>`).join("");
   $("#lista").innerHTML = cats.map((c) => {
     const ps = tienda.productos.filter((p) => p.categoria === c.id);
     let cuerpo;
@@ -85,22 +85,27 @@ function pintarCarta() {
     return `<div class="${c.id === "arma" ? "arma-fondo" : ""}"><section class="cat cat-${c.id}" id="${c.id}"><h2 class="titular">${cinta ? `<span class="cinta">${cinta}</span><br>` : ""}${esc(titulo)}</h2>${cuerpo}</section></div>`;
   }).join("");
   if ($("#arma-cuerpo")) iniciarArma();
-  vigilarCategorias();
+  iniciarCategorias();
 }
 
-function vigilarCategorias() {
-  const nav = $("#cats"), marca = $("i", nav);
-  const activar = (id) => {
-    const a = $(`a[href="#${id}"]`, nav);
-    if (!a) return;
-    $$("a", nav).forEach((x) => x.setAttribute("aria-current", x === a));
-    marca.style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth / 100})`;
-    nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: menosMovimiento ? "auto" : "smooth" });
-  };
-  activar(CATEGORIAS[0].id);
-  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && activar(e.target.id)), { rootMargin: "-25% 0px -70%" });
-  $$(".cat").forEach((c) => io.observe(c));
-  document.fonts?.ready.then(() => activar($("a[aria-current=true]", nav)?.hash.slice(1) || CATEGORIAS[0].id));
+// Se ve una categoría a la vez: en el celular nadie tiene que bajar toda la carta.
+function mostrarCategoria(id, subir) {
+  const nav = $("#cats"), marca = $("i", nav), b = $(`[data-cat="${id}"]`, nav);
+  if (!b) return;
+  $$("button", nav).forEach((x) => (x === b ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
+  $$("#lista > div").forEach((d) => (d.hidden = !$(`#${id}`, d)));
+  marca.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth / 100})`;
+  nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: menosMovimiento ? "auto" : "smooth" });
+  if (id === "arma") dispatchEvent(new Event("resize"));
+  if (subir && $("#carta").getBoundingClientRect().top < 0) $("#carta").scrollIntoView({ behavior: "instant" });
+}
+function iniciarCategorias() {
+  const nav = $("#cats");
+  const primera = tienda.productos.some((p) => p.dia === hoy()) ? "dia" : "promos";
+  const pedida = location.hash.slice(1);
+  mostrarCategoria(CATEGORIAS.some((c) => c.id === pedida) ? pedida : primera);
+  nav.addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) mostrarCategoria(b.dataset.cat, true); });
+  document.fonts?.ready.then(() => mostrarCategoria($("[aria-current]", nav).dataset.cat));
 }
 
 /* ---------- Arma tu burger ---------- */
@@ -141,7 +146,7 @@ function iniciarArma() {
       if (nueva && animar && !menosMovimiento) el.animate([{ translate: "0 -110px", opacity: 0 }, { opacity: 1, offset: 0.3 }, { translate: "0 0" }], { duration: 480, easing: "cubic-bezier(.34,1.4,.64,1)" });
       y += alto;
     });
-    capas.style.transform = `scale(${Math.min(1.25, (pila.clientHeight - 14) / (y + 6), pila.clientWidth / 340)})`;
+    if (pila.clientHeight) capas.style.transform = `scale(${Math.min(1.25, (pila.clientHeight - 14) / (y + 6), pila.clientWidth / 340)})`;
     $("#arma-total").textContent = plata(precioParcial(p, e));
   }
   apilar(false);
@@ -352,7 +357,8 @@ $("#lista").addEventListener("click", (e) => {
   const b = e.target.closest("[data-abre]");
   if (!b) return;
   const p = producto(b.dataset.abre);
-  if (p.categoria === "bebidas") agregar(p, {}, 1, "", $(".mas", b));
+  // El "+" agrega altiro si no hay nada obligatorio que elegir; el resto de la tarjeta abre el detalle.
+  if (p.categoria === "bebidas" || (e.target.closest(".mas") && !p.opciones.some((g) => g.min))) agregar(p, {}, 1, "", $(".mas", b));
   else abrirProducto(p);
 });
 
