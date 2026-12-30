@@ -17,11 +17,13 @@ Sin base de datos conectada corre en **modo prueba**: los pedidos quedan solo en
 3. En *Authentication → Users → Add user* crea el correo y clave del local.
 4. Pon ese correo en `supabase/3-admin.sql` y ejecútalo.
 5. En *Authentication → Sign In / Providers* desactiva los registros nuevos.
-6. Copia la Project URL y la Publishable key en `js/config.js` y publica. La secret key nunca va en el código.
+6. En Vercel → *Settings → Environment Variables* agrega estas dos y haz **Redeploy**:
+   - `GARAGE_SUPABASE_URL`: la Project URL (`https://….supabase.co`)
+   - `GARAGE_SUPABASE_PUBLISHABLE_KEY`: la Publishable key (`sb_publishable_…`). Nunca la secret.
 
 ## Publicar
 
-Vercel: importar el repo, sin build. No necesita variables de entorno.
+Vercel: importar el repo, sin build, con las dos variables de arriba.
 
 ## Cambios
 

@@ -1,13 +1,14 @@
 // Capa de datos. Con Supabase configurado usa la base; si no, modo prueba en localStorage.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_KEY, MODO_PRUEBA } from "./config.js";
 import { PRODUCTOS, AJUSTES } from "./carta.js";
 import { calcular, celular } from "./util.js";
 
-export const MODO_PRUEBA = !(SUPABASE_URL && SUPABASE_KEY);
+export { MODO_PRUEBA };
 
 function crearSupabase() {
   let cliente;
   const sb = () => (cliente ??= new Promise((ok, mal) => {
+    if (!SUPABASE_URL) { cliente = null; return mal(new Error("No pudimos conectar. Recarga la página.")); }
     const s = document.createElement("script");
     s.src = "/js/vendor-supabase.js";
     s.onload = () => ok(window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
