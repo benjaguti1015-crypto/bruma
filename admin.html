@@ -27,7 +27,7 @@
 <div id="panel" hidden>
   <header>
     <img src="/img/logo.webp" alt="Garage Burger" width="680" height="256">
-    <nav aria-label="Panel"><button data-vista="pedidos" aria-current="true">Pedidos</button><button data-vista="carta">Carta</button><button data-vista="ajustes">Ajustes</button></nav>
+    <nav aria-label="Panel"><button data-vista="pedidos" aria-current="true">Pedidos</button><button data-vista="plata">Plata</button><button data-vista="carta">Carta</button><button data-vista="ajustes">Ajustes</button></nav>
     <button class="interruptor" id="abierto" role="switch" aria-checked="false"></button>
   </header>
   <p class="aviso" id="aviso" role="alert" hidden></p>
@@ -36,6 +36,10 @@
     <div class="hoy" id="hoy"></div>
     <div class="filtros" id="filtros" role="group" aria-label="Etapa"></div>
     <div class="columnas" id="columnas"></div>
+  </section>
+  <section id="v-plata" hidden>
+    <div class="periodos" id="periodos" role="group" aria-label="Período"></div>
+    <div id="ventas" aria-live="polite"></div>
   </section>
   <section id="v-carta" hidden></section>
   <section id="v-ajustes" hidden></section>

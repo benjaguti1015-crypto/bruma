@@ -49,6 +49,15 @@ function crearSupabase() {
     async pedidos(desde) {
       return ok(await (await sb()).from("pedidos").select("*").or(`creado.gte.${desde},estado.in.(nuevo,preparando,en_camino)`).order("creado", { ascending: false }).limit(500));
     },
+    async ventas(desde, hasta) {
+      // La base entrega máximo 1000 filas por vez: se piden por tandas hasta tenerlas todas.
+      const c = await sb(), todas = [];
+      for (;;) {
+        const tanda = ok(await c.from("pedidos").select("id,creado,estado,pago,items,subtotal,delivery,total").gte("creado", desde).lt("creado", hasta).order("creado").order("id").range(todas.length, todas.length + 499));
+        todas.push(...tanda);
+        if (tanda.length < 500) return todas;
+      }
+    },
     async cambiarEstado(id, estado) { unaFila(ok(await (await sb()).from("pedidos").update({ estado }).eq("id", id).select("id"))); },
     async guardarProducto(id, cambios) { unaFila(ok(await (await sb()).from("productos").update(cambios).eq("id", id).select("id"))); },
     async guardarAjustes(cambios) { unaFila(ok(await (await sb()).from("ajustes").update(cambios).eq("id", 1).select("id"))); },
@@ -92,6 +101,7 @@ function crearPrueba() {
     async entrar() {},
     async salir() {},
     async pedidos() { return leer("pedidos", []).reverse(); },
+    async ventas(desde, hasta) { return leer("pedidos", []).filter((p) => p.creado >= desde && p.creado < hasta); },
     async cambiarEstado(id, estado) { guardar("pedidos", leer("pedidos", []).map((p) => (p.id === id ? { ...p, estado } : p))); },
     async guardarProducto(id, cambios) { const c = leer("cambios", {}); guardar("cambios", { ...c, [id]: { ...c[id], ...cambios } }); },
     async guardarAjustes(cambios) { guardar("ajustes", { ...ajustes(), ...cambios }); },

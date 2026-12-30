@@ -18,8 +18,8 @@ Sin base de datos conectada corre en **modo prueba**: los pedidos quedan solo en
 4. Pon ese correo en `supabase/3-admin.sql` y ejecútalo.
 5. En *Authentication → Sign In / Providers* desactiva los registros nuevos.
 6. En Vercel → *Settings → Environment Variables* agrega estas dos y haz **Redeploy**:
-   - `GARAGE_SUPABASE_URL`: la Project URL (`https://….supabase.co`)
-   - `GARAGE_SUPABASE_PUBLISHABLE_KEY`: la Publishable key (`sb_publishable_…`). Nunca la secret.
+   - `SUPABASE_URL`: la Project URL (`https://….supabase.co`)
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: la Publishable key (`sb_publishable_…`). Nunca la secret.
 
 ## Publicar
 

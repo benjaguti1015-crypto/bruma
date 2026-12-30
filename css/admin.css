@@ -17,9 +17,9 @@ nav button[aria-current=true] { color: var(--amarillo); border-color: var(--amar
 section { padding: 1rem; max-width: 1500px; margin: auto; }
 .hoy { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin-bottom: .9rem; }
 .hoy b { font-stretch: 112%; font-weight: 850; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.filtros { display: flex; gap: .4rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 3px 1rem; scrollbar-width: none; }
-.filtros button { flex: none; min-height: 44px; padding: 0 .9rem; font-weight: 700; border-radius: 6px; background: var(--blanco); }
-.filtros button[aria-pressed=true] { background: var(--negro); color: var(--amarillo); }
+.filtros, .periodos { display: flex; gap: .4rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 3px 1rem; scrollbar-width: none; }
+.filtros button, .periodos button { flex: none; min-height: 44px; padding: 0 .9rem; font-weight: 700; border-radius: 6px; background: var(--blanco); }
+.filtros button[aria-pressed=true], .periodos button[aria-pressed=true] { background: var(--negro); color: var(--amarillo); }
 .columnas > div:not(.activa) { display: none; }
 .columnas h2 { display: none; font-size: 1.7rem; margin-bottom: .7rem; }
 .columnas .nada { color: var(--gris); padding: 1.2rem 0; }
@@ -42,6 +42,22 @@ section { padding: 1rem; max-width: 1500px; margin: auto; }
 .pedido .boton { min-height: 50px; padding: .5rem 1rem; font-size: 1rem; }
 .pedido .cancela { min-height: 50px; padding: 0 .9rem; font-weight: 700; color: var(--rojo); }
 .wsp { display: block; text-align: center; padding: .8rem 0 .1rem; font-weight: 700; text-underline-offset: 3px; }
+#v-plata { max-width: 1000px; }
+.caja { background: var(--negro); color: var(--crema); border-radius: 8px; padding: 1.2rem; }
+.caja p b { display: block; color: var(--amarillo); font-stretch: 112%; font-weight: 900; font-size: clamp(2.3rem, 11vw, 3.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.caja dl { display: grid; margin-top: .9rem; column-gap: 2.5rem; }
+.caja dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid #45413a; }
+.caja dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ojo { background: var(--amarillo); font-weight: 650; padding: .7rem 1rem; border-radius: 8px; margin-top: .9rem; }
+.tablas { display: grid; gap: 1.6rem; margin-top: 1.6rem; align-items: start; }
+.tablas table { width: 100%; border-collapse: collapse; }
+.tablas caption { text-align: left; font-size: 1.7rem; margin-bottom: .4rem; }
+.tablas th, .tablas td { padding: .55rem 0; border-top: 1px solid #b9b6ae; text-align: right; font-variant-numeric: tabular-nums; }
+.tablas thead th { border: 0; padding: 0 0 .3rem; font-weight: 500; font-size: .92rem; }
+.tablas tr > :first-child { text-align: left; } .tablas tr > :not(:first-child) { padding-left: 1rem; white-space: nowrap; }
+.tablas tbody th { font-weight: 700; } .tablas td:last-child { font-weight: 800; }
+.nota-plata, #v-plata .nada { margin-top: 1.2rem; }
+@media (min-width: 700px) { .caja dl { grid-template-columns: 1fr 1fr; } .tablas { grid-template-columns: 1fr 1fr; gap: 2rem 3rem; } }
 #v-carta, #v-ajustes { max-width: 760px; }
 #v-carta h2 { font-size: 2rem; margin: 1.6rem 0 .4rem; } #v-carta h2:first-of-type { margin-top: .4rem; }
 .prod { display: grid; grid-template-columns: 1fr auto auto; gap: .8rem; align-items: center; padding: .6rem 0; border-top: 1px solid #b9b6ae; }

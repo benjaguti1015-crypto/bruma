@@ -47,6 +47,7 @@ async function refrescar() {
     pedidos = await db.pedidos(hoy().toISOString());
     avisar("");
     pintarPedidos();
+    if (!$("#v-plata").hidden) pintarPlata();
   } catch { avisar("Sin conexión: puede que no estés viendo los últimos pedidos."); }
   cargando = false;
   if (otraVez) { otraVez = false; refrescar(); }
@@ -94,6 +95,42 @@ $("#columnas").addEventListener("click", async (e) => {
   b.disabled = true;
   try { await db.cambiarEstado(id, estado); await refrescar(); } catch (x) { avisar(x.message); b.disabled = false; }
 });
+
+/* ---------- Plata ---------- */
+const PERIODOS = { hoy: "Hoy", ayer: "Ayer", semana: "7 días", mes: "Este mes", pasado: "Mes pasado" };
+let periodo = "hoy", consulta = 0;
+function rango(k) {
+  const d = hoy(), mas = (n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), mes = (n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
+  return { hoy: [d, mas(1)], ayer: [mas(-1), d], semana: [mas(-6), mas(1)], mes: [mes(0), mes(1)], pasado: [mes(-1), mes(0)] }[k];
+}
+async function pintarPlata() {
+  $("#periodos").innerHTML = Object.entries(PERIODOS).map(([k, t]) => `<button data-periodo="${k}" aria-pressed="${k === periodo}">${t}</button>`).join("");
+  const n = ++consulta;
+  let todos;
+  try { todos = await db.ventas(...rango(periodo).map((d) => d.toISOString())); } catch (e) {
+    if (n === consulta) $("#ventas").innerHTML = `<p class="aviso-error">${esc(e.message)}</p>`;
+    return;
+  }
+  if (n !== consulta) return; // ya eligieron otro período
+  const suma = (l, f = (p) => p.total) => l.reduce((s, p) => s + f(p), 0);
+  const v = todos.filter((p) => p.estado !== "cancelado"), entregados = v.filter((p) => p.estado === "entregado");
+  const cancelados = todos.length - v.length, sinDelivery = v.filter((p) => p.delivery === null).length;
+  const juntar = (filas) => { const m = new Map(); filas.forEach(([k, c, t]) => { const x = m.get(k) || [0, 0]; m.set(k, [x[0] + c, x[1] + t]); }); return [...m]; };
+  const tabla = (titulo, cab, filas) => `<table><caption class="titular">${titulo}</caption><thead><tr><th scope="col">${cab[0]}</th><th scope="col">${cab[1]}</th><th scope="col">Total</th></tr></thead><tbody>${filas.map(([k, [c, t]]) => `<tr><th scope="row">${esc(k)}</th><td>${c}</td><td>${plata(t)}</td></tr>`).join("")}</tbody></table>`;
+  const dias = juntar(v.map((p) => [new Date(p.creado).toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" }), 1, p.total]));
+  const productos = juntar(v.flatMap((p) => p.items.map((i) => [(i.categoria === "completos" ? "Completo " : "") + i.nombre, i.cantidad, i.subtotal]))).sort((a, b) => b[1][1] - a[1][1]);
+  $("#ventas").innerHTML = `<div class="caja"><p>Vendido<b>${plata(suma(v))}</b></p><dl>
+      <div><dt>Pedidos</dt><dd>${v.length}</dd></div>
+      <div><dt>Promedio por pedido</dt><dd>${plata(v.length ? Math.round(suma(v) / v.length) : 0)}</dd></div>
+      <div><dt>Ya entregado</dt><dd>${plata(suma(entregados))}</dd></div>
+      <div><dt>Falta entregar</dt><dd>${plata(suma(v) - suma(entregados))}</dd></div>
+      <div><dt>Delivery incluido</dt><dd>${plata(suma(v, (p) => p.delivery || 0))}</dd></div>
+      <div><dt>Cancelados (no suman)</dt><dd>${cancelados}</dd></div></dl></div>
+    ${sinDelivery ? `<p class="ojo">${sinDelivery} ${sinDelivery === 1 ? "pedido quedó" : "pedidos quedaron"} con delivery por confirmar: ese cobro no está sumado.</p>` : ""}
+    ${v.length ? `<div class="tablas">${tabla("Cómo pagan", ["Pago", "Pedidos"], juntar(v.map((p) => [p.pago, 1, p.total])))}${dias.length > 1 ? tabla("Por día", ["Día", "Pedidos"], dias.reverse()) : ""}${tabla("Lo que más vende", ["Producto", "Cantidad"], productos)}</div>` : '<p class="nada">No hay ventas en este período.</p>'}
+    <p class="nota-plata">Suma los pedidos hechos en la página. No revisa si la transferencia llegó al banco.</p>`;
+}
+$("#periodos").addEventListener("click", (e) => { if (e.target.dataset.periodo) { periodo = e.target.dataset.periodo; pintarPlata(); } });
 
 /* ---------- Sonido: se repite hasta que aceptan el pedido ---------- */
 let audio, repetir;
@@ -174,7 +211,8 @@ $("nav").addEventListener("click", (e) => {
   const v = e.target.dataset.vista;
   if (!v) return;
   $$("nav button").forEach((b) => b.setAttribute("aria-current", b === e.target));
-  ["pedidos", "carta", "ajustes"].forEach((x) => ($(`#v-${x}`).hidden = x !== v));
+  ["pedidos", "plata", "carta", "ajustes"].forEach((x) => ($(`#v-${x}`).hidden = x !== v));
+  if (v === "plata") pintarPlata();
 });
 
 /* ---------- Partida ---------- */
