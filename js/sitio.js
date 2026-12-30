@@ -134,18 +134,11 @@ function iniciarCategorias() {
 }
 
 /* ---------- Arma tu burger ---------- */
-function iniciarArma() {
-  const p = producto("arma-tu-burger"), raiz = $("#arma-cuerpo");
-  if (!p) return;
-  const inicial = { base: ["carne"], ingredientes: ["queso-cheddar", "tomate", "lechuga"] };
-  raiz.innerHTML = `<div class="mesa"><div class="pila"><div class="capas" role="img" aria-label="Tu burger armada"></div></div>
-    <div class="total"><b class="precio" id="arma-total"></b><button class="boton oscuro" id="arma-agregar"${p.disponible ? "" : " disabled"}>${p.disponible ? "Agregar" : "Agotado"}</button></div></div>
-    <form id="arma-form"><p>${esc(p.descripcion)}</p>${grupos(p, inicial, "a-")}</form>`;
-  const capas = $(".capas", raiz), pila = $(".pila", raiz), puestas = new Map();
-  const ORDEN = Object.keys(CAPAS);
-
-  function apilar(animar) {
-    const e = leerGrupos(raiz, p);
+const PILA = '<div class="pila"><div class="capas" role="img" aria-label="Tu burger armada"></div></div>';
+// Dibuja la burger elegida dentro de una .pila. Lo nuevo cae, lo que se saca sale volando.
+function crearPila(pila) {
+  const capas = $(".capas", pila), puestas = new Map(), ORDEN = Object.keys(CAPAS);
+  return (e, animar) => {
     const claves = new Set(Object.entries(e).flatMap(([g, ids]) => ids.map((i) => `${g}/${i}`)));
     const orden = ["pan-abajo", ...ORDEN.filter((k) => claves.has(k)), "pan-arriba"];
     for (const [k, el] of puestas) {
@@ -172,13 +165,81 @@ function iniciarArma() {
       y += alto;
     });
     if (pila.clientHeight) capas.style.transform = `scale(${Math.min(1.25, (pila.clientHeight - 14) / (y + 6), pila.clientWidth / 340)})`;
+  };
+}
+// La portada y la categoría muestran la misma burger: lo que se cambia en una se ve en la otra.
+const oyentes = [];
+const cambioArma = (e, origen, animar = true) => oyentes.forEach((o) => o(e, o === origen ? animar : false, o === origen));
+
+function iniciarArma() {
+  const p = producto("arma-tu-burger"), raiz = $("#arma-cuerpo");
+  if (!p) return;
+  const inicial = { base: ["carne"], ingredientes: ["queso-cheddar", "tomate", "lechuga"] };
+  raiz.innerHTML = `<div class="mesa">${PILA}
+    <div class="total"><b class="precio" id="arma-total"></b><button class="boton oscuro" id="arma-agregar"${p.disponible ? "" : " disabled"}>${p.disponible ? "Agregar" : "Agotado"}</button></div></div>
+    <form id="arma-form"><p>${esc(p.descripcion)}</p>${grupos(p, inicial, "a-")}</form>`;
+  const dibujar = crearPila($(".pila", raiz));
+  const pintar = (e, animar, propio) => {
+    if (!propio) $$("#arma-form [data-grupo]").forEach((i) => (i.checked = !!e[i.dataset.grupo]?.includes(i.value)));
+    dibujar(e, animar);
     $("#arma-total").textContent = plata(precioParcial(p, e));
-  }
-  apilar(false);
-  $("#arma-form").addEventListener("change", () => apilar(true));
+  };
+  oyentes.push(pintar);
+  pintar(leerGrupos(raiz, p), false, true);
+  $("#arma-form").addEventListener("change", () => cambioArma(leerGrupos(raiz, p), pintar));
   $("#arma-form").addEventListener("submit", (ev) => ev.preventDefault());
-  addEventListener("resize", () => apilar(false));
+  addEventListener("resize", () => dibujar(leerGrupos(raiz, p), false));
   $("#arma-agregar").addEventListener("click", (ev) => agregar(p, leerGrupos(raiz, p), 1, "", ev.currentTarget));
+}
+
+/* ---------- Portada: jugar a armar la burger ---------- */
+function iniciarJuego() {
+  const p = producto("arma-tu-burger"), raiz = $("#juego");
+  if (!p?.disponible) { raiz.outerHTML = '<img src="/img/hero-burger.webp" alt="Hamburguesa triple con queso cheddar derretido" width="1000" height="755">'; return; }
+  const PRIMERO = ["queso-cheddar", "tocino", "huevo-frito", "palta", "lechuga", "tomate"];
+  const lugar = (i) => (PRIMERO.indexOf(i.id) + 1 || 99);
+  const fichas = p.opciones.filter((g) => g.id !== "base").flatMap((g) => g.items.map((i) => ({ ...i, g: g.id }))).filter((i) => CAPAS[`${i.g}/${i.id}`]).sort((a, b) => lugar(a) - lugar(b));
+  const vacia = () => Object.fromEntries(p.opciones.map((g) => [g.id, g.id === "base" ? [g.items[0].id] : []]));
+  let e = vacia();
+  raiz.innerHTML = `<div class="juego-cab"><h2 class="ancho">Juega: arma la tuya</h2><button type="button" id="juego-azar">Sorpréndeme</button></div>${PILA}
+    <div class="juego-fichas">${fichas.map((i) => `<button type="button" aria-pressed="false" data-g="${esc(i.g)}" data-i="${esc(i.id)}">${esc(i.nombre)} <em>+${plata(i.precio)}</em></button>`).join("")}</div>
+    <div class="total"><span><b class="precio" id="juego-total"></b><small>con papas</small></span><button type="button" class="boton oscuro" id="juego-pedir">Me la pido</button></div>
+    <button type="button" class="juego-mas" id="juego-mas">Cambiar la carne y ver todo</button>`;
+  const dibujar = crearPila($(".pila", raiz)), pila = $(".pila", raiz);
+  const pintar = (nuevo, animar) => {
+    e = Object.fromEntries(p.opciones.map((g) => [g.id, nuevo[g.id] || []]));
+    dibujar(e, animar);
+    $$("[data-i]", raiz).forEach((b) => b.setAttribute("aria-pressed", e[b.dataset.g].includes(b.dataset.i)));
+    $("#juego-total").textContent = plata(precioParcial(p, e));
+  };
+  const cambiar = (nuevo) => {
+    cambioArma(nuevo, pintar);
+    if (!menosMovimiento) pila.animate([{ transform: "none" }, { transform: "scale(1.05,.93)" }, { transform: "scale(.98,1.03)" }, { transform: "none" }], { duration: 320, delay: 260, easing: "ease-out" });
+  };
+  oyentes.push(pintar);
+  let jugo = false;
+  raiz.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    jugo = true;
+    const { g, i } = b.dataset;
+    if (i) cambiar({ ...e, [g]: e[g].includes(i) ? e[g].filter((x) => x !== i) : [...e[g], i] });
+    else if (b.id === "juego-azar") {
+      const azar = (l, n) => l.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).slice(0, n).map((x) => x[1]);
+      const n = vacia();
+      n.base = azar(p.opciones.find((x) => x.id === "base").items, 1).map((x) => x.id);
+      azar(fichas.filter((x) => x.g === "ingredientes"), 3 + Math.floor(Math.random() * 3)).forEach((x) => n.ingredientes.push(x.id));
+      cambiar(n);
+    } else if (b.id === "juego-pedir") agregar(p, e, 1, "", b);
+    else if (b.id === "juego-mas") { $('#lista [data-cat="arma"]').click(); }
+  });
+  addEventListener("resize", () => dibujar(e, false));
+  // Al abrirse el portón la burger se arma sola, una capa a la vez, salvo que ya estén jugando.
+  const partida = ["lechuga", "tomate", "queso-cheddar"];
+  if (menosMovimiento) return cambioArma({ ...e, ingredientes: partida }, pintar, false);
+  cambioArma(e, pintar, false);
+  const espera = document.documentElement.classList.contains("sin-puerta") ? 300 : 1700;
+  partida.forEach((x, n) => setTimeout(() => { if (!jugo) cambiar({ ...e, ingredientes: [...e.ingredientes, x] }); }, espera + n * 380));
 }
 
 /* ---------- Pedido (carro) ---------- */
@@ -410,40 +471,10 @@ function atarScroll() {
     const r = marco.getBoundingClientRect();
     const avance = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.55)));
     cortina.style.transform = `translateY(${-92 * avance}%)`;
-    if (scrollY < innerHeight) burger.style.transform = `translateY(${scrollY * 0.14}px) rotate(${scrollY * -0.008}deg)`;
+    if (scrollY < innerHeight) burger.style.transform = innerWidth < 960 ? "" : `translateY(${scrollY * 0.1}px)`;
   };
   addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
   mover();
-}
-
-/* ---------- Portada: las burgers con foto más caras van pasando solas ---------- */
-function iniciarPase() {
-  const caja = $("#pase"), puntos = $("#puntos");
-  const lista = tienda.productos.filter((p) => p.categoria === "burgers" && p.imagen && p.disponible).sort((a, b) => b.precio - a.precio || a.orden - b.orden).slice(0, 5);
-  if (!lista.length) return;
-  caja.innerHTML = lista.map((p, i) => `<button type="button" class="lamina${i ? "" : " puesta"}" data-pase="${esc(p.id)}" aria-label="Pedir ${esc(p.nombre)}, ${plata(p.precio)}"><img src="/img/${esc(p.imagen)}.webp?v=2" alt=""><span class="rotulo">${esc(p.nombre)} <b>${plata(p.precio)}</b></span></button>`).join("");
-  puntos.innerHTML = lista.length > 1 ? lista.map((p, i) => `<button type="button" aria-label="Ver ${esc(p.nombre)}"${i ? "" : ' aria-current="true"'}></button>`).join("") : "";
-  const laminas = $$(".lamina", caja), marcas = $$("button", puntos);
-  let actual = 0, reloj, tocado = false, visible = true;
-  const ir = (n) => {
-    n = (n + laminas.length) % laminas.length;
-    if (n === actual) return;
-    laminas.forEach((l, i) => { l.classList.toggle("sale", i === actual); l.classList.toggle("puesta", i === n); });
-    marcas.forEach((m, i) => (i === n ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current")));
-    actual = n;
-  };
-  // Se detiene si el cliente la maneja, si no se ve o si hay un cajón abierto.
-  const andar = () => { clearInterval(reloj); if (!tocado && lista.length > 1) reloj = setInterval(() => { if (visible && !document.hidden && !dP.open && !dC.open && !caja.matches(":hover, :focus-within")) ir(actual + 1); }, 3000); };
-  puntos.addEventListener("click", (e) => { const i = marcas.indexOf(e.target); if (i >= 0) { tocado = true; andar(); ir(i); } });
-  let x0 = null, deslizo = false;
-  caja.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; deslizo = false; }, { passive: true });
-  caja.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 40) { deslizo = tocado = true; andar(); ir(actual + (dx < 0 ? 1 : -1)); }
-  });
-  caja.addEventListener("click", (e) => { const b = e.target.closest("[data-pase]"); if (b && !deslizo) abrirProducto(producto(b.dataset.pase)); deslizo = false; });
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(caja);
-  andar();
 }
 
 /* ---------- Partida ---------- */
@@ -451,7 +482,7 @@ $("#lista").innerHTML = '<p class="cargando">Cargando la carta…</p>';
 atarScroll();
 try { Object.assign(tienda, await db.tienda()); } catch { tienda.sinConexion = true; }
 pintarCarta();
-iniciarPase();
+iniciarJuego();
 animarEntradas();
 
 const estado = $("#estado");
