@@ -1,5 +1,3 @@
-// La puerta del garage se abre solo en la primera visita de la sesión.
-try {
-  if (sessionStorage.getItem("gb-puerta")) document.documentElement.classList.add("sin-puerta");
-  sessionStorage.setItem("gb-puerta", "1");
-} catch {}
+// La puerta del garage se abre cada vez que se carga la página.
+// Solo se salta al volver desde el seguimiento del pedido.
+if (document.referrer.startsWith(location.origin + "/pedido")) document.documentElement.classList.add("sin-puerta");

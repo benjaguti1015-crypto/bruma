@@ -40,6 +40,8 @@ const p = (categoria, nombre, precio, descripcion, extra = {}) => ({
   imagen: extra.imagen || null, opciones: extra.opciones || [], dia: extra.dia || null, disponible: true,
 });
 
+// Viene sin papas; el agrandado es opcional y se elige con el sabor de la bebida.
+const AGRANDADO = elige("agrandado", "Súmale papas + bebida chica", 0, 1, BEBIDAS.map((b) => [`Papas + ${b}`, 2500]));
 // [nombre en la carta, foto] de lunes a viernes. La descripción sale de la burger normal.
 const DEL_DIA = [["Clásica", "clasica"], ["Cheese", "burger-dia"], ["Italiana", "italiana"], ["Big G", "big-g"], ["Oklahoma", "oklahoma"]];
 
@@ -56,7 +58,6 @@ const CARTA = [
     imagen: "tenders", opciones: [elige("salsas", "Tus 2 salsas", 1, 2, ["Thousand", "BBQ", "Cilantro", "Ajo", "Jalapeño", "Champiñón", "Mayo kraft"])],
   }),
 
-  p("promos", "Combo Baby Burger", 6990, "4 mini burgers + papas fritas + queso cheddar", { imagen: "baby-burger" }),
 
   p("burgers", "Oklahoma", 8490, "Burger, queso cheddar, pepinillos, cebolla semiquemada y thousand.", { imagen: "oklahoma" }),
   p("burgers", "Da Vinci", 8890, "Burger, tocino, doble queso cheddar, cebolla crispy, salsa queso cheddar, mayo kraft y bbq.", { imagen: "da-vinci" }),
@@ -131,7 +132,7 @@ const CARTA = [
 ];
 
 export const PRODUCTOS = [
-  ...DEL_DIA.map(([nombre, imagen], i) => p("dia", `Burger del día: ${nombre}`, 4700, CARTA.find((x) => x.categoria === "burgers" && x.nombre === nombre).descripcion, { id: `dia-${i + 1}`, dia: i + 1, imagen })),
+  ...DEL_DIA.map(([nombre, imagen], i) => p("dia", `Burger del día: ${nombre}`, 4700, CARTA.find((x) => x.categoria === "burgers" && x.nombre === nombre).descripcion, { id: `dia-${i + 1}`, dia: i + 1, imagen, opciones: [AGRANDADO] })),
   ...CARTA,
 ].map((x, i) => ({ ...x, orden: i + 1 }));
 

@@ -25,16 +25,16 @@ const attrs = (p) => (p.disponible ? `data-abre="${esc(p.id)}"` : "disabled");
 const boton = (p) => (p.disponible ? "" : '<span class="precio">Agotado</span>');
 
 const foto = (p, grande) => `<button class="foto${grande ? " grande" : ""}${p.disponible ? "" : " agotado"}" ${attrs(p)} data-sube>
-  <span class="img"><img src="/img/${esc(p.imagen)}.webp" alt="" loading="lazy"></span>
+  <span class="img"><img src="/img/${esc(p.imagen)}.webp?v=2" alt="" loading="lazy"></span>
   <span class="nom">${esc(p.nombre)}</span><span class="des">${esc(p.descripcion)}</span>
   <span class="pie"><span class="precio">${plata(p.precio)}</span>${boton(p)}<span class="mas" data-n="${esc(p.id)}"></span></span></button>`;
 const fila = (p) => `<button class="fila${p.disponible ? "" : " agotado"}" ${attrs(p)}>
   <span><span class="nom">${esc(p.nombre)}</span><span class="des">${esc(p.descripcion)}</span></span>
   <span class="der"><span class="precio">${p.disponible ? plata(p.precio) : "Agotado"}</span><span class="mas" data-n="${esc(p.id)}"></span></span></button>`;
 
-const chip = (g, i, puesto, pre) => `<label class="chip"><input type="${g.min === 1 && g.max === 1 ? "radio" : "checkbox"}" name="${pre}${esc(g.id)}" value="${esc(i.id)}" data-grupo="${esc(g.id)}"${puesto ? " checked" : ""}><span>${esc(i.nombre)}${i.precio ? ` <em>+${plata(i.precio)}</em>` : ""}</span></label>`;
+const chip = (g, i, puesto, pre) => `<label class="chip"><input type="${g.min === 1 && g.max === 1 ? "radio" : "checkbox"}" name="${pre}${esc(g.id)}" value="${esc(i.id)}" data-grupo="${esc(g.id)}"${g.min === 0 && g.max === 1 ? " data-uno" : ""}${puesto ? " checked" : ""}><span>${esc(i.nombre)}${i.precio ? ` <em>+${plata(i.precio)}</em>` : ""}</span></label>`;
 const grupos = (p, elegidas, pre) => p.opciones.map((g) => {
-  const pista = g.min === 1 && g.max === 1 ? "elige 1" : g.min ? `elige hasta ${g.max}` : "opcional";
+  const pista = g.min === 1 && g.max === 1 ? "elige 1" : g.max === 1 ? "opcional, elige 1" : g.min ? `elige hasta ${g.max}` : "opcional";
   return `<fieldset class="grupo" data-g="${esc(g.id)}"><legend>${esc(g.nombre)} <small>${pista}</small></legend><div class="chips">${g.items.map((i) => chip(g, i, elegidas[g.id]?.includes(i.id), pre)).join("")}</div></fieldset>`;
 }).join("");
 function leerGrupos(raiz, p) {
@@ -46,15 +46,22 @@ function leerGrupos(raiz, p) {
   }
   return e;
 }
+// Opcional de una sola alternativa: elegir otra reemplaza la anterior, y se puede desmarcar.
+addEventListener("change", (e) => {
+  const i = e.target;
+  if (i.matches?.("[data-uno]:checked")) $$(`[data-grupo="${i.dataset.grupo}"]`, i.closest("fieldset")).forEach((x) => { if (x !== i) x.checked = false; });
+}, true);
 // Precio en vivo aunque falten opciones obligatorias.
 const precioParcial = (p, e) => p.precio + p.opciones.flatMap((g) => g.items.filter((i) => e[g.id]?.includes(i.id))).reduce((s, i) => s + i.precio, 0);
 
 function delDia(ps) {
   const n = hoy(), p = ps.find((x) => x.dia === n), sigue = ps[0];
   const corto = (x) => esc(x.nombre.replace("Burger del día: ", ""));
+  const extra = (p || sigue).opciones[0]?.items[0];
+  const suma = extra ? `<p class="dia-suma">Viene sin papas. Súmale papas y bebida chica por ${plata(extra.precio)}.</p>` : "";
   const foto = p?.imagen || "burger-dia";
-  return `<div class="dia"><img class="dia-foto${foto === "burger-dia" ? " mano" : ""}" src="/img/${esc(foto)}.webp" alt="">
-    <div class="dia-texto">${p ? `<p class="dia-hoy">Hoy ${DIAS[n - 1].toLowerCase()}</p><h3 class="titular">${corto(p)}</h3><p>${esc(p.descripcion)}</p>` : `<p class="dia-hoy">Vuelve el lunes</p><h3 class="titular">${corto(sigue)}</h3><p>De lunes a viernes, una burger distinta cada día a precio especial.</p>`}
+  return `<div class="dia"><img class="dia-foto${foto === "burger-dia" ? " mano" : ""}" src="/img/${esc(foto)}.webp?v=2" alt="">
+    <div class="dia-texto">${p ? `<p class="dia-hoy">Hoy ${DIAS[n - 1].toLowerCase()}</p><h3 class="titular">${corto(p)}</h3><p>${esc(p.descripcion)}</p>${suma}` : `<p class="dia-hoy">Vuelve el lunes</p><h3 class="titular">${corto(sigue)}</h3><p>De lunes a viernes, una burger distinta cada día a precio especial.</p>${suma}`}
       <b class="dia-precio">${plata((p || sigue).precio)}</b>
       ${p ? `<button class="boton" ${attrs(p)}>${p.disponible ? "Quiero la de hoy" : "Se agotó por hoy"}</button>` : ""}</div>
     <ol class="semana">${ps.map((x) => `<li${x.dia === n ? ' aria-current="date"' : ""}><span>${DIAS[x.dia - 1]}</span><b>${corto(x)}</b></li>`).join("")}</ol></div>`;
@@ -230,7 +237,7 @@ const contador = (n, chico = "") => `<div class="cuanto ${chico}"><button type="
 function abrirProducto(p) {
   let cantidad = 1;
   dP.innerHTML = `<div class="asa"></div><form class="cuerpo">
-    ${p.imagen ? `<div class="portada"><img src="/img/${esc(p.imagen)}.webp" alt=""></div>` : ""}
+    ${p.imagen ? `<div class="portada"><img src="/img/${esc(p.imagen)}.webp?v=2" alt=""></div>` : ""}
     <div class="cab"><h2 class="titular" id="dp-titulo">${esc(p.nombre)}</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
     <p>${esc(p.descripcion)}</p>${grupos(p, {}, "p-")}
     <div class="campo"><label for="nota">¿Algún cambio? <small>opcional</small></label><input id="nota" maxlength="200" placeholder="Ej: sin cebolla" autocomplete="off"></div>
