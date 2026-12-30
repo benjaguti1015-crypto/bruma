@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel | Garage Burger</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0c0a">
+<link rel="icon" href="/img/icono-192.png">
+<link rel="apple-touch-icon" href="/img/icono-192.png">
+<link rel="manifest" href="/panel.webmanifest">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+<p class="prueba" id="prueba" hidden>Modo prueba: sin clave y solo con los pedidos hechos en este navegador.</p>
+<main class="entrada" id="entrada" hidden>
+  <form id="f-entrar">
+    <img src="/img/logo.webp" alt="Garage Burger" width="680" height="256">
+    <div class="campo"><label for="correo">Correo</label><input id="correo" type="email" autocomplete="username" required></div>
+    <div class="campo"><label for="clave">Clave</label><input id="clave" type="password" autocomplete="current-password" required></div>
+    <p class="aviso-error" role="alert"></p>
+    <button class="boton">Entrar al panel</button>
+  </form>
+</main>
+<div id="panel" hidden>
+  <header>
+    <img src="/img/logo.webp" alt="Garage Burger" width="680" height="256">
+    <nav aria-label="Panel"><button data-vista="pedidos" aria-current="true">Pedidos</button><button data-vista="carta">Carta</button><button data-vista="ajustes">Ajustes</button></nav>
+    <button class="interruptor" id="abierto" role="switch" aria-checked="false"></button>
+  </header>
+  <p class="aviso" id="aviso" role="alert" hidden></p>
+  <button class="sonido" id="sonido" hidden>Toca aquí para activar el sonido de pedidos nuevos</button>
+  <section id="v-pedidos">
+    <div class="hoy" id="hoy"></div>
+    <div class="filtros" id="filtros" role="group" aria-label="Etapa"></div>
+    <div class="columnas" id="columnas"></div>
+  </section>
+  <section id="v-carta" hidden></section>
+  <section id="v-ajustes" hidden></section>
+</div>
+</body>
+</html>

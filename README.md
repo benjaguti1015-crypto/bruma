@@ -1,16 +1,29 @@
-# Bruma Ventas ☕
+# Garage Burger: pedidos online
 
-App simple para registrar las ventas de Bruma Coffee Club desde el celu, tablet o PC. Sin login.
+Página para pedir delivery y panel para que el local vea los pedidos en vivo.
 
-## Puesta en marcha (5 min)
+| Página | Para qué |
+| --- | --- |
+| `/` | Landing + carta + pedido |
+| `/pedido?id=…` | Seguimiento del cliente |
+| `/admin` | Panel: pedidos, carta, abrir/cerrar, precio del delivery |
 
-1. **Supabase**: crea un proyecto → *SQL Editor* → pega y ejecuta `supabase.sql`.
-2. En *Project Settings → API* copia la **Project URL** y la **anon public key** y pégalas en `config.js`.
-3. **Vercel**: *Add New → Project* → importa este repo → *Deploy* (no necesita build).
+Sin base de datos conectada corre en **modo prueba**: los pedidos quedan solo en ese navegador.
 
-Sin datos de Supabase la app funciona en **modo prueba** (guarda solo en ese dispositivo).
+## Conectar la base (Supabase)
 
-## Cambiar precios o sabores
-Edita `BRUMA_MENU` en `config.js`.
+1. Crea un proyecto **nuevo** en Supabase.
+2. En *SQL Editor* ejecuta en orden `supabase/1-esquema.sql` y `supabase/2-carta.sql`.
+3. En *Authentication → Users → Add user* crea el correo y clave del local.
+4. Pon ese correo en `supabase/3-admin.sql` y ejecútalo.
+5. En *Authentication → Sign In / Providers* desactiva los registros nuevos.
+6. Copia la Project URL y la Publishable key en `js/config.js` y publica. La secret key nunca va en el código.
 
-> Ojo: al no tener login, cualquiera con el link puede registrar o borrar ventas. Compártelo solo con el equipo.
+## Publicar
+
+Vercel: importar el repo, sin build. No necesita variables de entorno.
+
+## Cambios
+
+- Precios, agotados, delivery y abrir/cerrar: desde el panel.
+- Productos u opciones nuevas: tabla `productos` en Supabase. `js/carta.js` es la carta inicial (`node scripts/generar-sql.mjs` regenera el SQL).

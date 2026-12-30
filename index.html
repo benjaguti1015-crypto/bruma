@@ -1,87 +1,108 @@
-<!doctype html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="es-CL">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Bruma Ventas</title>
-  <meta name="theme-color" content="#FBF3EA" />
-  <link rel="icon" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garage Burger Tomé | Pide hamburguesas online a domicilio</title>
+<meta name="description" content="Hamburguesas con papas incluidas, completos, papas cono y promos en Tomé. Arma tu pedido online y te lo llevamos a tu casa.">
+<meta name="theme-color" content="#0d0c0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Garage Burger | Pide online en Tomé">
+<meta property="og:description" content="Las mejores hamburguesas nacieron en un garage. Arma tu pedido y te lo llevamos.">
+<meta property="og:locale" content="es_CL">
+<link rel="icon" href="/img/icono-192.png">
+<link rel="apple-touch-icon" href="/img/icono-192.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/hero-burger.webp" as="image">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/sitio.css">
+<script src="/js/puerta.js"></script>
+<script type="module" src="/js/sitio.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FastFoodRestaurant","name":"Garage Burger","servesCuisine":"Hamburguesas","telephone":"+56945723325","address":{"@type":"PostalAddress","streetAddress":"Nogueira 1003","addressLocality":"Tomé","addressCountry":"CL"},"sameAs":["https://www.instagram.com/garageburger.cl/"]}</script>
 </head>
 <body>
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<a class="sr" href="#carta">Ir a la carta</a>
+<div class="puerta" aria-hidden="true"><span></span></div>
+<p class="prueba" id="prueba" hidden>Página en modo prueba: los pedidos todavía no llegan al local.</p>
 
-  <header class="top">
-    <img src="logo.jpg" alt="Bruma Coffee Club" class="logo" />
-    <nav class="tabs">
-      <button class="tab active" data-view="vender">Vender</button>
-      <button class="tab" data-view="resumen">Resumen</button>
-    </nav>
-  </header>
+<header class="barra">
+  <a href="#inicio" aria-label="Garage Burger, inicio"><img src="/img/logo.webp" alt="Garage Burger" width="680" height="256"></a>
+  <span class="estado" id="estado" hidden></span>
+</header>
 
-  <main>
-    <!-- VENDER -->
-    <section id="vender" class="view active">
-      <h2>1. ¿Qué café?</h2>
-      <div id="cafes" class="cafes"></div>
+<main>
+<section class="hero" id="inicio">
+  <div class="hero-texto">
+    <h1 class="titular"><span class="renglon"><span>Las mejores</span></span> <span class="renglon"><span>hamburguesas</span></span> <span class="renglon"><span>nacieron en</span></span> <span class="renglon"><span>un garage</span></span></h1>
+    <p>Pide online en Tomé. Todas nuestras burgers van con papitas y te las llevamos a la puerta.</p>
+    <a class="boton" href="#carta">Quiero mi burger</a>
+    <small>Arma tu pedido aquí mismo, sin esperar respuesta por WhatsApp.</small>
+  </div>
+  <div class="hero-burger" id="hero-burger"><img src="/img/hero-burger.webp" alt="Hamburguesa triple con queso cheddar derretido" width="1000" height="755" fetchpriority="high"></div>
+</section>
 
-      <h2>2. ¿Qué leche?</h2>
-      <div id="leches" class="chips"></div>
+<div class="marquesina" aria-hidden="true"><div>
+  <span>Burgers con papitas</span><span>Delivery en Tomé</span><span>Arma tu burger</span><span>Papas cono</span><span>Completos</span><span>Empanadas de queso</span>
+  <span>Burgers con papitas</span><span>Delivery en Tomé</span><span>Arma tu burger</span><span>Papas cono</span><span>Completos</span><span>Empanadas de queso</span>
+</div></div>
 
-      <h2>3. ¿Cómo paga?</h2>
-      <div id="pagos" class="chips"></div>
+<section id="carta" aria-label="Carta">
+  <nav class="cats" id="cats" aria-label="Categorías"></nav>
+  <div id="lista"></div>
+</section>
 
-      <h2>4. Cantidad</h2>
-      <div class="stepper">
-        <button id="menos" aria-label="Menos">−</button>
-        <span id="cantidad">1</span>
-        <button id="mas" aria-label="Más">+</button>
-      </div>
+<section class="pasos">
+  <h2 class="titular"><span class="cinta">Así de fácil</span><br>Cómo pedir</h2>
+  <ol>
+    <li data-sube><b class="titular">1</b><div><h3 class="ancho">Elige</h3><p>Toca lo que quieras de la carta o arma tu propia burger.</p></div></li>
+    <li data-sube><b class="titular">2</b><div><h3 class="ancho">Dinos dónde</h3><p>Nombre, apellido, teléfono, dirección y cómo pagas. Nada más.</p></div></li>
+    <li data-sube><b class="titular">3</b><div><h3 class="ancho">Síguelo</h3><p>Ves en vivo cuándo entra a la plancha y cuándo va en camino.</p></div></li>
+  </ol>
+</section>
 
-      <button id="registrar" class="cta" disabled>Elige un café</button>
-    </section>
+<section class="historia" id="historia">
+  <div class="historia-marco">
+    <img class="mascotas" src="/img/mascotas.webp" alt="Los dueños de Garage Burger dibujados, con una hamburguesa y unas papas en la mano" width="800" height="804" loading="lazy">
+    <div class="cortina" id="cortina" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="historia-texto">
+    <h2 class="titular"><span class="cinta">Quiénes somos</span><br>Partimos en un garage. Seguimos en Tomé.</h2>
+    <p>En agosto de 2026 cumplimos dos años. Hoy nos encuentras en Nogueira 1003 y más de 8 mil personas nos siguen en Instagram.</p>
+    <img class="local" src="/img/local.webp" alt="Letrero del local de Garage Burger en Nogueira 1003" width="1040" height="494" loading="lazy" data-sube>
+    <a class="enlace" href="https://www.google.com/maps/search/?api=1&query=Nogueira+1003%2C+Tom%C3%A9" target="_blank" rel="noopener">Ver cómo llegar</a>
+  </div>
+</section>
 
-    <!-- RESUMEN -->
-    <section id="resumen" class="view">
-      <div class="chips periodo">
-        <button class="chip active" data-p="hoy">Hoy</button>
-        <button class="chip" data-p="semana">7 días</button>
-        <button class="chip" data-p="mes">Este mes</button>
-        <button class="chip" data-p="todo">Todo</button>
-      </div>
+<section class="faq">
+  <h2 class="titular">Preguntas de siempre</h2>
+  <div>
+    <details><summary>¿Las burgers vienen con papas?</summary><p>Sí, todas nuestras burgers incluyen papas fritas. La que armas tú también.</p></details>
+    <details><summary>¿Cuánto sale el delivery?</summary><p id="faq-delivery">Te confirmamos el valor del delivery al recibir tu pedido.</p></details>
+    <details><summary>¿Puedo sacarle un ingrediente?</summary><p>Sí. Al elegir tu producto hay un espacio para escribir, por ejemplo, “sin cebolla”.</p></details>
+    <details><summary>¿Cómo sé si recibieron mi pedido?</summary><p>Al confirmar te damos un número de pedido y una página donde ves en qué va.</p></details>
+    <details><summary>¿Y si me equivoqué en algo?</summary><p>Escríbenos altiro por <a data-wa="Hola, tengo una duda con mi pedido de la web" href="https://wa.me/56945723325" target="_blank" rel="noopener">WhatsApp</a> con tu número de pedido.</p></details>
+  </div>
+</section>
 
-      <div class="total-card">
-        <span class="lbl">Total vendido</span>
-        <span id="total" class="big">$0</span>
-        <span id="nCafes" class="sub">0 cafés</span>
-      </div>
+<section class="final">
+  <img src="/img/mascota-comiendo.webp" alt="" width="560" height="659" loading="lazy" data-sube>
+  <div>
+    <h2 class="titular">¿Hambre? Tu burger está a unos toques.</h2>
+    <a class="boton oscuro" href="#carta">Quiero mi burger</a>
+  </div>
+</section>
+</main>
 
-      <div class="split">
-        <div class="mini efectivo"><span class="lbl">Efectivo</span><b id="efectivo">$0</b></div>
-        <div class="mini transfer"><span class="lbl">Transferencia</span><b id="transfer">$0</b></div>
-      </div>
+<footer>
+  <img src="/img/logo.webp" alt="Garage Burger" width="680" height="256" loading="lazy">
+  <p>Nogueira 1003, Tomé<br><a href="tel:+56945723325">+56 9 4572 3325</a></p>
+  <p><a data-wa="Hola, vengo de la web" href="https://wa.me/56945723325" target="_blank" rel="noopener">WhatsApp</a><br><a href="https://www.instagram.com/garageburger.cl/" target="_blank" rel="noopener">Instagram</a><br><a href="/privacidad">Privacidad</a></p>
+</footer>
 
-      <h2>Por sabor</h2>
-      <div id="porSabor" class="lista"></div>
+<button class="ver-pedido" id="ver-pedido" hidden><span class="n" id="vp-n"></span><span>Ver mi pedido</span><b id="vp-total"></b></button>
 
-      <h2>Por leche</h2>
-      <div id="porLeche" class="lista"></div>
-
-      <h2>Últimas ventas</h2>
-      <div id="ventas" class="lista ventas"></div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast"></div>
-  <p id="modo" class="modo"></p>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+<dialog class="cajon" id="d-producto" aria-labelledby="dp-titulo"></dialog>
+<dialog class="cajon" id="d-pedido" aria-labelledby="dc-titulo"></dialog>
+<div class="sr" aria-live="polite" id="anuncio"></div>
 </body>
 </html>
