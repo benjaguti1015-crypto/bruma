@@ -416,11 +416,42 @@ function atarScroll() {
   mover();
 }
 
+/* ---------- Portada: las burgers con foto más caras van pasando solas ---------- */
+function iniciarPase() {
+  const caja = $("#pase"), puntos = $("#puntos");
+  const lista = tienda.productos.filter((p) => p.categoria === "burgers" && p.imagen && p.disponible).sort((a, b) => b.precio - a.precio || a.orden - b.orden).slice(0, 5);
+  if (!lista.length) return;
+  caja.innerHTML = lista.map((p, i) => `<button type="button" class="lamina${i ? "" : " puesta"}" data-pase="${esc(p.id)}" aria-label="Pedir ${esc(p.nombre)}, ${plata(p.precio)}"><img src="/img/${esc(p.imagen)}.webp?v=2" alt=""><span class="rotulo">${esc(p.nombre)} <b>${plata(p.precio)}</b></span></button>`).join("");
+  puntos.innerHTML = lista.length > 1 ? lista.map((p, i) => `<button type="button" aria-label="Ver ${esc(p.nombre)}"${i ? "" : ' aria-current="true"'}></button>`).join("") : "";
+  const laminas = $$(".lamina", caja), marcas = $$("button", puntos);
+  let actual = 0, reloj, tocado = false, visible = true;
+  const ir = (n) => {
+    n = (n + laminas.length) % laminas.length;
+    if (n === actual) return;
+    laminas.forEach((l, i) => { l.classList.toggle("sale", i === actual); l.classList.toggle("puesta", i === n); });
+    marcas.forEach((m, i) => (i === n ? m.setAttribute("aria-current", "true") : m.removeAttribute("aria-current")));
+    actual = n;
+  };
+  // Se detiene si el cliente la maneja, si no se ve o si hay un cajón abierto.
+  const andar = () => { clearInterval(reloj); if (!tocado && lista.length > 1) reloj = setInterval(() => { if (visible && !document.hidden && !dP.open && !dC.open && !caja.matches(":hover, :focus-within")) ir(actual + 1); }, 3000); };
+  puntos.addEventListener("click", (e) => { const i = marcas.indexOf(e.target); if (i >= 0) { tocado = true; andar(); ir(i); } });
+  let x0 = null, deslizo = false;
+  caja.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; deslizo = false; }, { passive: true });
+  caja.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) { deslizo = tocado = true; andar(); ir(actual + (dx < 0 ? 1 : -1)); }
+  });
+  caja.addEventListener("click", (e) => { const b = e.target.closest("[data-pase]"); if (b && !deslizo) abrirProducto(producto(b.dataset.pase)); deslizo = false; });
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(caja);
+  andar();
+}
+
 /* ---------- Partida ---------- */
 $("#lista").innerHTML = '<p class="cargando">Cargando la carta…</p>';
 atarScroll();
 try { Object.assign(tienda, await db.tienda()); } catch { tienda.sinConexion = true; }
 pintarCarta();
+iniciarPase();
 animarEntradas();
 
 const estado = $("#estado");
